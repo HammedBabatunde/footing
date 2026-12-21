@@ -86,6 +86,15 @@ enum Backup {
 
     /// Builds the backup file from everything in the app.
     static func make(context: ModelContext) throws -> Data {
+        try encode(makeFile(context: context))
+    }
+
+    static func encode(_ file: BackupFile) throws -> Data {
+        try encoder.encode(file)
+    }
+
+    /// Everything in the app, ready to be written out.
+    static func makeFile(context: ModelContext) throws -> BackupFile {
         let receipts = try context.fetch(FetchDescriptor<Receipt>(sortBy: [SortDescriptor(\.purchaseDate)]))
         let rules = try context.fetch(FetchDescriptor<UserCategoryRule>())
         let file = BackupFile(
@@ -111,7 +120,7 @@ enum Backup {
             },
             rules: rules.map { BackupRule(keyword: $0.keyword, category: $0.categoryRaw, createdAt: $0.createdAt) }
         )
-        return try encoder.encode(file)
+        return file
     }
 
     /// Adds the receipts from a backup. Receipts already in the app (same id) are left alone,

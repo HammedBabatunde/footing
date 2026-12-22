@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 enum AppTab: Hashable {
     case home, receipts, analytics, settings
@@ -30,6 +31,18 @@ struct RootTabView: View {
             // Weekly Notion copy: runs when the app opens, if a week has passed and there's internet.
             if phase == .active {
                 Task { await NotionSync.shared.syncIfDue(context: modelContext) }
+            }
+            // Automatic backup: refreshes the one backup file on this iPhone and in iCloud Drive
+            // whenever you leave the app. Unchanged data isn't written again.
+            if phase == .background {
+                try? modelContext.save()
+                let container = modelContext.container
+                // Asks iOS for a little extra time so the copy finishes after the app leaves the screen.
+                let taskID = UIApplication.shared.beginBackgroundTask(withName: "Automatic backup")
+                Task {
+                    await AutoBackup.shared.backUpIfEnabled(container: container)
+                    if taskID != .invalid { UIApplication.shared.endBackgroundTask(taskID) }
+                }
             }
         }
     }

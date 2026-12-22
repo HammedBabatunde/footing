@@ -122,12 +122,17 @@ struct SettingsView: View {
                     } label: {
                         LabeledContent("Notion sync", value: NotionSync.shared.isConnected ? "On" : "Off")
                     }
+                    NavigationLink {
+                        AutoBackupSettingsView()
+                    } label: {
+                        LabeledContent("Automatic backup", value: AutoBackup.shared.isEnabled ? "On" : "Off")
+                    }
                     Button("Back up to a file") { makeBackup() }
                     Button("Restore from a backup") { showRestoreImporter = true }
                 } header: {
                     Text("Backup")
                 } footer: {
-                    Text("Deleting the app deletes its receipts. Back up to a file in Files or iCloud Drive to keep a copy you can restore, with no internet needed. \(lastBackupText) Notion sync also copies receipts about once a week when you're online.")
+                    Text("Deleting the app deletes its receipts. Automatic backup keeps one up-to-date copy on this iPhone and in an iCloud Drive folder you choose. Back up to a file saves an extra copy wherever you like. \(lastBackupText) Notion sync also copies receipts about once a week when you're online.")
                 }
 
                 Section {
